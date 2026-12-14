@@ -1,0 +1,12 @@
+env: local
+
+server:
+  host:
+  port: 
+
+mysql:
+  host: 
+  port: 
+  username: 
+  password: 
+  database: student_db
