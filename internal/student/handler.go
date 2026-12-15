@@ -1,10 +1,10 @@
 package student
 
-
 import (
 	"database/sql"
 	"encoding/json"
 	"net/http"
+	"strconv"
 )
 
 
@@ -73,7 +73,7 @@ func (h *Handler) CreateStudent(w http.ResponseWriter, r *http.Request) {
 
 func (h *Handler) GetStudents(w http.ResponseWriter, r *http.Request) {
 
-    // Execute SELECT query
+
     rows, err := h.DB.QueryContext(
         r.Context(),
         "SELECT id, name, email, age FROM students",
@@ -113,4 +113,59 @@ func (h *Handler) GetStudents(w http.ResponseWriter, r *http.Request) {
     
     w.Header().Set("Content-Type", "application/json")
     json.NewEncoder(w).Encode(students)
+}
+
+
+//get/student/{id}
+
+
+
+// GET /student/{id}
+
+func (h *Handler) GetStudentsWithId(w http.ResponseWriter, r *http.Request) {
+
+	
+	idStr := r.PathValue("id")
+
+
+	idInt, err := strconv.Atoi(idStr)
+
+	if err != nil || idInt <= 0 {
+		http.Error(w, "Invalid student ID", http.StatusBadRequest)
+		return
+	}
+
+	var student Student
+
+	
+	row := h.DB.QueryRowContext(
+		r.Context(),
+		"SELECT id, name, email, age FROM students WHERE id = ?",
+		idInt,
+	)
+
+	
+	err = row.Scan(
+		&student.ID,
+		&student.Name,
+		&student.Email,
+		&student.Age,
+	)
+
+
+	if err != nil {
+		if err == sql.ErrNoRows {
+			http.Error(w, "Student not found", http.StatusNotFound)
+			return
+		}
+
+		http.Error(w, "Failed to fetch student", http.StatusInternalServerError)
+		return
+	}
+
+	
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusOK)
+
+	json.NewEncoder(w).Encode(student)
 }

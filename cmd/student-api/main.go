@@ -28,7 +28,7 @@ func main() {
 
 	mux.HandleFunc("POST /students", studentHandler.CreateStudent)
 	mux.HandleFunc("GET /students", studentHandler.GetStudents)
-
+	mux.HandleFunc("GET /students/{id}", studentHandler.GetStudentsWithId)
 	addr := ":8080"
 
 	log.Println("Student API started successfully!")
